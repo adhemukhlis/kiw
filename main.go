@@ -23,7 +23,7 @@ func main() {
 	go func() {
 		w := new(app.Window)
 		w.Option(
-			app.Title("kiw – API Client"),
+			app.Title(config.TextWindowTitle),
 			app.Size(unit.Dp(900), unit.Dp(600)),
 		)
 		if err := run(w); err != nil {
@@ -41,15 +41,37 @@ func run(w *app.Window) error {
 
 	type fetchResult = client.FetchResult
 	resultCh := make(chan fetchResult, 1)
+	// rootCtx aborts any in-flight request when the window closes.
+	rootCtx, cancelRoot := context.WithCancel(context.Background())
+	defer cancelRoot()
+	cancelReq := context.CancelFunc(func() {})
+
+	startRequest := func() {
+		rawURL := strings.TrimSpace(state.URLEditor.Text())
+		if rawURL == "" {
+			state.SetResponse("", "", config.TextURLRequired)
+			return
+		}
+		method := config.HTTPMethods[state.Method.Selected]
+
+		state.SetResponse("", "", "")
+		state.RespLoading = true
+
+		ctx, cancel := context.WithCancel(rootCtx)
+		cancelReq = cancel
+		go func() {
+			defer cancel()
+			resultCh <- client.Do(ctx, httpClient, method, rawURL)
+			w.Invalidate()
+		}()
+	}
 
 	var ops op.Ops
 	for {
 		// Drain fetch result (non-blocking) before rendering.
 		select {
 		case res := <-resultCh:
-			state.RespLoading = false
-			state.RespBody = res.Body
-			state.RespErr = res.Err
+			state.SetResponse(res.Status, res.Body, res.Err)
 			w.Invalidate()
 		default:
 		}
@@ -62,34 +84,16 @@ func run(w *app.Window) error {
 			gtx := app.NewContext(&ops, e)
 
 			// Handle dropdown interactions.
-			for i := range state.EnumItems {
-				if state.EnumItems[i].Clicked(gtx) {
-					state.SelectedIdx = i
-					state.DropdownOpen = false
-				}
-			}
-			if state.DropdownBtn.Clicked(gtx) {
-				state.DropdownOpen = !state.DropdownOpen
-			}
+			state.Method.Update(gtx)
+			state.RespType.Update(gtx)
 
-			// Handle Send action.
-			if state.SendBtn.Clicked(gtx) && !state.RespLoading {
-				rawURL := strings.TrimSpace(state.URLEditor.Text())
-				method := config.HTTPMethods[state.SelectedIdx]
-
-				if rawURL == "" {
-					state.RespErr = "URL tidak boleh kosong."
-					state.RespBody = ""
+			// Handle Send / Cancel action.
+			if state.SendBtn.Clicked(gtx) {
+				if state.RespLoading {
+					// Abort the in-flight request; the goroutine reports the cancellation.
+					cancelReq()
 				} else {
-					state.RespLoading = true
-					state.RespErr = ""
-					state.RespBody = ""
-
-					go func(m, u string) {
-						res := client.Do(context.Background(), httpClient, m, u)
-						resultCh <- res
-						w.Invalidate()
-					}(method, rawURL)
+					startRequest()
 				}
 			}
 

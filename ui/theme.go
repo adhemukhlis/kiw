@@ -4,6 +4,7 @@ import (
 	"image/color"
 
 	"gioui.org/font"
+	"gioui.org/io/pointer"
 	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/op/clip"
@@ -27,12 +28,14 @@ func DrawLabel(gtx layout.Context, sh *text.Shaper, str string, size unit.Sp, co
 }
 
 // Clickable wraps a widget in a clickable area.
-// A semi-transparent black overlay is painted while the button is pressed.
+// The mouse cursor becomes a pointer (hand) while hovering, and a
+// semi-transparent black overlay is painted while the button is pressed.
 func Clickable(gtx layout.Context, btn *widget.Clickable, w layout.Widget) layout.Dimensions {
 	return btn.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 		dims := w(gtx)
+		defer clip.Rect{Max: dims.Size}.Push(gtx.Ops).Pop()
+		pointer.CursorPointer.Add(gtx.Ops)
 		if btn.Pressed() {
-			defer clip.Rect{Max: dims.Size}.Push(gtx.Ops).Pop()
 			paint.ColorOp{Color: color.NRGBA{A: 0x28}}.Add(gtx.Ops)
 			paint.PaintOp{}.Add(gtx.Ops)
 		}

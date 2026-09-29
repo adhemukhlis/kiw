@@ -3,18 +3,21 @@ package client
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"strings"
+	"time"
 
 	"kiw/config"
 )
 
 // FetchResult holds the outcome of an HTTP request.
 type FetchResult struct {
-	Body string
-	Err  string
+	Status string // e.g. "200 OK • 80ms"
+	Body   string
+	Err    string
 }
 
 // New returns an *http.Client with the configured timeout and connection reuse.
@@ -29,24 +32,35 @@ func Do(ctx context.Context, c *http.Client, method, rawURL string) FetchResult 
 
 	req, err := http.NewRequestWithContext(ctx, method, rawURL, http.NoBody)
 	if err != nil {
-		return FetchResult{Err: "Request error: " + err.Error()}
+		return FetchResult{Err: config.TextErrBuildRequest + err.Error()}
 	}
 
+	start := time.Now()
 	resp, err := c.Do(req)
+	if errors.Is(err, context.Canceled) {
+		return FetchResult{Err: config.TextRequestCanceled}
+	}
 	if err != nil {
-		return FetchResult{Err: "Request gagal: " + err.Error()}
+		return FetchResult{Err: config.TextErrRequestFail + err.Error()}
 	}
 
 	b, err := io.ReadAll(resp.Body)
+	elapsed := time.Since(start)
 	closeErr := resp.Body.Close()
+	if errors.Is(err, context.Canceled) {
+		return FetchResult{Err: config.TextRequestCanceled}
+	}
 	if err != nil {
-		return FetchResult{Err: "Gagal membaca response: " + err.Error()}
+		return FetchResult{Err: config.TextErrReadBody + err.Error()}
 	}
 	if closeErr != nil {
-		return FetchResult{Err: "Gagal menutup response: " + closeErr.Error()}
+		return FetchResult{Err: config.TextErrCloseBody + closeErr.Error()}
 	}
 
-	return FetchResult{Body: fmt.Sprintf("%s\n\n%s", resp.Status, b)}
+	return FetchResult{
+		Status: fmt.Sprintf("%s • %dms", resp.Status, elapsed.Milliseconds()),
+		Body:   string(b),
+	}
 }
 
 // normaliseURL prepends "https://" when rawURL has no scheme.
