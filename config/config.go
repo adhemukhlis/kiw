@@ -1,3 +1,4 @@
+// Package config holds kiw's constants: HTTP methods, theme colors, sizes, and timeouts.
 package config
 
 import (

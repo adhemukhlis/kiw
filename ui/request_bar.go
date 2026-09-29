@@ -1,3 +1,4 @@
+// Package ui provides the reusable Gio widgets and application state for kiw.
 package ui
 
 import (
@@ -52,7 +53,7 @@ func drawMethodDropdown(gtx layout.Context, sh *text.Shaper, s *AppState) layout
 		layout.Stacked(func(gtx layout.Context) layout.Dimensions {
 			defer clip.RRect{
 				Rect: image.Rectangle{Max: image.Point{X: btnW, Y: btnH}},
-				NE: config.CornerRadiusDp, NW: config.CornerRadiusDp,
+				NE:   config.CornerRadiusDp, NW: config.CornerRadiusDp,
 				SE: config.CornerRadiusDp, SW: config.CornerRadiusDp,
 			}.Push(gtx.Ops).Pop()
 			paint.ColorOp{Color: config.SurfaceColor}.Add(gtx.Ops)
@@ -104,16 +105,14 @@ func drawDropdownMenu(gtx layout.Context, sh *text.Shaper, s *AppState) {
 	menuW := gtx.Dp(unit.Dp(config.DropdownWidthDp))
 	menuH := itemH * len(config.HTTPMethods)
 
-	// Menu background
-	{
-		defer clip.RRect{
-			Rect: image.Rectangle{Max: image.Point{X: menuW, Y: menuH}},
-			NE: config.CornerRadiusDp - 2, NW: config.CornerRadiusDp - 2,
-			SE: config.CornerRadiusDp - 2, SW: config.CornerRadiusDp - 2,
-		}.Push(gtx.Ops).Pop()
-		paint.ColorOp{Color: config.SurfaceColor}.Add(gtx.Ops)
-		paint.PaintOp{}.Add(gtx.Ops)
-	}
+	// Menu background.
+	defer clip.RRect{
+		Rect: image.Rectangle{Max: image.Point{X: menuW, Y: menuH}},
+		NE:   config.CornerRadiusDp - 2, NW: config.CornerRadiusDp - 2,
+		SE: config.CornerRadiusDp - 2, SW: config.CornerRadiusDp - 2,
+	}.Push(gtx.Ops).Pop()
+	paint.ColorOp{Color: config.SurfaceColor}.Add(gtx.Ops)
+	paint.PaintOp{}.Add(gtx.Ops)
 
 	for i, m := range config.HTTPMethods {
 		mc := config.MethodColors[m]
@@ -152,7 +151,7 @@ func drawURLInput(gtx layout.Context, sh *text.Shaper, s *AppState) layout.Dimen
 
 			defer clip.RRect{
 				Rect: image.Rectangle{Max: image.Point{X: gtx.Constraints.Max.X, Y: height}},
-				NE: config.CornerRadiusDp, NW: config.CornerRadiusDp,
+				NE:   config.CornerRadiusDp, NW: config.CornerRadiusDp,
 				SE: config.CornerRadiusDp, SW: config.CornerRadiusDp,
 			}.Push(gtx.Ops).Pop()
 			paint.ColorOp{Color: config.SurfaceColor}.Add(gtx.Ops)
@@ -188,7 +187,7 @@ func drawSendButton(gtx layout.Context, sh *text.Shaper, s *AppState) layout.Dim
 
 			defer clip.RRect{
 				Rect: image.Rectangle{Max: image.Point{X: btnW, Y: btnH}},
-				NE: config.CornerRadiusDp, NW: config.CornerRadiusDp,
+				NE:   config.CornerRadiusDp, NW: config.CornerRadiusDp,
 				SE: config.CornerRadiusDp, SW: config.CornerRadiusDp,
 			}.Push(gtx.Ops).Pop()
 			paint.ColorOp{Color: config.AccentColor}.Add(gtx.Ops)

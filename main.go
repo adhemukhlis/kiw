@@ -1,6 +1,8 @@
+// Command kiw is a minimalist desktop API client built with Gio.
 package main
 
 import (
+	"context"
 	"log"
 	"os"
 	"strings"
@@ -84,7 +86,7 @@ func run(w *app.Window) error {
 					state.RespBody = ""
 
 					go func(m, u string) {
-						res := client.Do(httpClient, m, u)
+						res := client.Do(context.Background(), httpClient, m, u)
 						resultCh <- res
 						w.Invalidate()
 					}(method, rawURL)

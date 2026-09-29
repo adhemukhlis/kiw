@@ -1,13 +1,14 @@
 package ui
 
 import (
+	"image"
+
 	"gioui.org/font"
 	"gioui.org/layout"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
 	"gioui.org/text"
 	"gioui.org/unit"
-	"image"
 
 	"kiw/config"
 )
@@ -16,7 +17,7 @@ import (
 func DrawResponsePanel(gtx layout.Context, sh *text.Shaper, s *AppState) layout.Dimensions {
 	defer clip.RRect{
 		Rect: image.Rectangle{Max: gtx.Constraints.Max},
-		NE: config.CornerRadiusDp, NW: config.CornerRadiusDp,
+		NE:   config.CornerRadiusDp, NW: config.CornerRadiusDp,
 		SE: config.CornerRadiusDp, SW: config.CornerRadiusDp,
 	}.Push(gtx.Ops).Pop()
 	paint.ColorOp{Color: config.SurfaceColor}.Add(gtx.Ops)

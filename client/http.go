@@ -1,6 +1,8 @@
+// Package client performs the outgoing HTTP requests for kiw.
 package client
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"net/http"
@@ -22,10 +24,10 @@ func New() *http.Client {
 
 // Do performs an HTTP request and returns a FetchResult.
 // It normalises rawURL (prepends https:// when no scheme is present).
-func Do(c *http.Client, method, rawURL string) FetchResult {
+func Do(ctx context.Context, c *http.Client, method, rawURL string) FetchResult {
 	rawURL = normaliseURL(rawURL)
 
-	req, err := http.NewRequest(method, rawURL, nil)
+	req, err := http.NewRequestWithContext(ctx, method, rawURL, http.NoBody)
 	if err != nil {
 		return FetchResult{Err: "Request error: " + err.Error()}
 	}
@@ -34,11 +36,14 @@ func Do(c *http.Client, method, rawURL string) FetchResult {
 	if err != nil {
 		return FetchResult{Err: "Request gagal: " + err.Error()}
 	}
-	defer resp.Body.Close()
 
 	b, err := io.ReadAll(resp.Body)
+	closeErr := resp.Body.Close()
 	if err != nil {
 		return FetchResult{Err: "Gagal membaca response: " + err.Error()}
+	}
+	if closeErr != nil {
+		return FetchResult{Err: "Gagal menutup response: " + closeErr.Error()}
 	}
 
 	return FetchResult{Body: fmt.Sprintf("%s\n\n%s", resp.Status, b)}

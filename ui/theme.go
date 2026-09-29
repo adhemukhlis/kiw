@@ -20,7 +20,7 @@ func ColorMaterial(ops *op.Ops, c color.NRGBA) op.CallOp {
 	return m.Stop()
 }
 
-// DrawLabel renders text with the given shaper, size, colour, and weight.
+// DrawLabel renders text with the given shaper, size, color, and weight.
 func DrawLabel(gtx layout.Context, sh *text.Shaper, str string, size unit.Sp, col color.NRGBA, weight font.Weight) layout.Dimensions {
 	mat := ColorMaterial(gtx.Ops, col)
 	return widget.Label{}.Layout(gtx, sh, font.Font{Weight: weight}, size, str, mat)
@@ -40,7 +40,7 @@ func Clickable(gtx layout.Context, btn *widget.Clickable, w layout.Widget) layou
 	})
 }
 
-// DrawBackground fills the entire window with a solid colour.
+// DrawBackground fills the entire window with a solid color.
 func DrawBackground(gtx layout.Context, c color.NRGBA) {
 	defer clip.Rect{Max: gtx.Constraints.Max}.Push(gtx.Ops).Pop()
 	paint.ColorOp{Color: c}.Add(gtx.Ops)

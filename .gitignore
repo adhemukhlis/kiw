@@ -27,6 +27,8 @@ go.work.sum
 # env file
 .env
 
-kiw
+bin/**
+!bin/.gitkeep
 
-TASK.md
+/*.md
+!README.md
